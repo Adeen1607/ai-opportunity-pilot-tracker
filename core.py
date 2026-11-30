@@ -22,9 +22,12 @@ def validate(item):
     if not item.get('owner'):
         raise ValueError('Accountable owner required')
 
-def assess(item, adoption=None):
+_ADOPTION_UNSET = object()
+
+def assess(item, adoption=_ADOPTION_UNSET):
     validate(item)
-    adoption = item['adoption'] if adoption is None else adoption
+    # Omitted override uses the item's assumption; an explicitly supplied None is invalid.
+    adoption = item['adoption'] if adoption is _ADOPTION_UNSET else adoption
     if isinstance(adoption, bool) or not isinstance(adoption, (int, float)) or not math.isfinite(adoption) or not 0 <= adoption <= 1:
         raise ValueError('adoption must be between 0 and 1')
     components = {k: round((6-item[k] if k == 'risk' else item[k])*w*20, 2) for k, w in WEIGHTS.items()}
